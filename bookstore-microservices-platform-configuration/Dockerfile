@@ -1,4 +1,4 @@
-FROM openjdk:12-alpine
+FROM openjdk:8-jdk-alpine
 
 MAINTAINER icyfenix
 
@@ -9,7 +9,9 @@ ENV SPRING_OUTPUT_ANSI_ENABLED=ALWAYS \
 
 ADD /target/*.jar /config.jar
 
-RUN apk update && apk add curl && rm -rf /var/cache/apk/*
+# 使用更快的镜像源进行软件包更新和安装
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories \
+    && apk update && apk add curl && rm -rf /var/cache/apk/*
 
 HEALTHCHECK --interval=5s --timeout=30s CMD curl -f http://localhost:$PORT/actuator/health || exit 1
 

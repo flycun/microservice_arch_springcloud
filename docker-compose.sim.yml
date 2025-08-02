@@ -1,0 +1,29 @@
+version: '2.1'
+services:
+  platform-registry:
+    build: bookstore-microservices-platform-registry
+    restart: always
+    ports:
+      - 8761:8761
+  
+  platform-configuration:
+    build: bookstore-microservices-platform-configuration
+    depends_on:
+      platform-registry:
+        condition: service_healthy
+    environment:
+      REGISTRY_HOST: platform-registry
+    restart: always
+    ports:
+      - 8888:8888
+  
+  platform-gateway:
+    build: bookstore-microservices-platform-gateway
+    depends_on:
+      platform-configuration:
+        condition: service_healthy
+    environment:
+      REGISTRY_HOST: platform-registry
+    restart: always
+    ports:
+      - 8080:8080

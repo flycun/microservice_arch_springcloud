@@ -3,7 +3,30 @@ spring:
     name: gateway
   cloud:
     config:
-      uri: http://${CONFIG_HOST:localhost}:${CONFIG_PORT:8888}
-      fail-fast: true
+      # uri: http://${CONFIG_HOST:localhost}:${CONFIG_PORT:8888}
       password: ${CONFIG_PASS:dev}
       username: user
+      discovery:
+        enabled: true           # 启用服务发现
+        service-id: platform-config-server
+      fail-fast: true
+      retry:
+        initial-interval: 1000      # 初始间隔 1s
+        multiplier: 1.1             # 乘数，下次 x1.1
+        max-interval: 5000          # 最大间隔 5s
+        max-attempts: 10            # 最多重试 10 次
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${REGISTRY_HOST:localhost}:${REGISTRY_PORT:8761}/eureka/
+    # 加快注册
+    register-with-eureka: true
+    fetch-registry: true
+    # 每 5 秒拉取一次注册表（默认 30s）
+    registry-fetch-interval-seconds: 5
+  instance:
+    # 每 5 秒发送一次心跳（默认 30s）
+    lease-renewal-interval-in-seconds: 5
+    # 服务过期时间（默认 90s），建议 ≥ 3× 心跳间隔
+    lease-expiration-duration-in-seconds: 15
